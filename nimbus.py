@@ -18,16 +18,47 @@ SLACK_APP_TOKEN = os.getenv('SLACK_APP_TOKEN')
 app = App(token=SLACK_BOT_TOKEN)
 logging.basicConfig(level=logging.INFO)
 
+
+def fetch_thread_texts(client, channel_id: str, parent_ts: str) -> list[str]:
+    """
+    Fetch all user messages in the Slack thread.
+    Returns a list of cleaned text messages.
+    """
+    try:
+        result = client.conversations_replies(channel=channel_id, ts=parent_ts)
+        thread_messages = result["messages"]
+    except Exception as e:
+        print(f"❌ Failed to fetch thread: {e}")
+        return []
+
+    texts = [
+        msg.get("text", "").strip()
+        for msg in thread_messages
+        if msg.get("subtype") is None and msg.get("text")  # filter out system messages
+    ]
+
+    return texts
+
 @app.shortcut("ingest")
 def handle_ingest_shortcut(ack, body, client, logger):
-    print("received ingest command from slack channel")
     ack()
+    message = body["message"]
+    channel_id = body["channel"]["id"]
+    user_id = body["user"]["id"]
+    parent_ts = message.get("thread_ts") or message["ts"]
+    thread_texts = fetch_thread_texts(client, channel_id,parent_ts)
+    print(thread_texts)
+
 
 @app.shortcut("analyze")
 def handle_analyze_shortcut(ack,body,client,logger):
     ack()
-    print("received analyze command from slack channel")
-
+    message = body["message"]
+    channel_id = body["channel"]["id"]
+    user_id = body["user"]["id"]
+    parent_ts = message.get("thread_ts") or message["ts"]
+    thread_texts = fetch_thread_texts(client, channel_id,parent_ts)
+    print(thread_texts)
 
 # Run the app via Socket Mode
 if __name__ == "__main__":
