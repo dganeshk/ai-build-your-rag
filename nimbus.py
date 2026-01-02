@@ -48,7 +48,12 @@ def handle_ingest_shortcut(ack, body, client, logger):
     parent_ts = message.get("thread_ts") or message["ts"]
     thread_texts = fetch_thread_texts(client, channel_id,parent_ts)
     print(thread_texts)
-
+    final_answer = "ToDo: Summarized Text"
+    client.chat_postMessage(
+        channel=channel_id,
+        thread_ts=parent_ts,
+        text=f"🤖 Suggested solution based on similar issues:\n\n{final_answer}"
+    )
 
 @app.shortcut("analyze")
 def handle_analyze_shortcut(ack,body,client,logger):
@@ -59,6 +64,14 @@ def handle_analyze_shortcut(ack,body,client,logger):
     parent_ts = message.get("thread_ts") or message["ts"]
     thread_texts = fetch_thread_texts(client, channel_id,parent_ts)
     print(thread_texts)
+
+    final_answer = "ToDo: Analyzed Text"
+    
+    client.chat_postMessage(
+        channel=channel_id,
+        thread_ts=parent_ts,
+        text=f"🤖 Suggested solution based on similar issues:\n\n{final_answer}"
+    )
 
 # Run the app via Socket Mode
 if __name__ == "__main__":
